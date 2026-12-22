@@ -48,6 +48,18 @@ test('기권·나가기·세 번째 손님', () => {
   a.resign(); flush(); assert.equal(b.result.type, 'resign'); assert.equal(b.result.winner, 2)
   b.leave(); flush(); assert.ok(a.gone); same(a, b)
 })
+test('자리를 비웠다 돌아와도 이미 둔 상대를 시간패시키지 않음', () => {
+  for (const reload of [false, true]) {
+    const { a, b, mk, step, flush, rooms } = pair()
+    a.play(112); flush(); const saved = JSON.parse(JSON.stringify(a.snapshot()))
+    delete rooms.a; step(20000); b.play(113); step(20000)
+    for (const o of [saved, a]) { o.turnStart -= 60000; o.heard -= 60000 }
+    a.peerSeen -= 60000
+    const a2 = reload ? mk('a', true, { saved }) : (rooms.a = a)
+    a2.tick(); flush(); step(3000)
+    assert.equal(b.result, null); same(a2, b)
+  }
+})
 test('새로고침 후 이어두기', () => {
   const { a, b, mk, step, flush } = pair(); a.play(112); flush()
   const saved = JSON.parse(JSON.stringify(b.snapshot()))

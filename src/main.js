@@ -202,7 +202,7 @@ function enter({ code, host, rule, expect = null, kind, saved }) {
   // Room 생성자가 바로 send를 부르므로 구독을 먼저 건다
   net.sub(roomTopic, (m) => room?.receive(m))
   const topic = roomTopic
-  room = new Room({ id: me, name: nick(), host, rule, expect, saved, send: (m) => net.pub(topic, m), onChange: onRoom })
+  room = new Room({ id: me, name: nick(), host, rule, expect, saved, isOnline: () => online, send: (m) => net.pub(topic, m), onChange: onRoom })
   onRoom()
 }
 function onRoom() {

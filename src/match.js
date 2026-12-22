@@ -7,8 +7,10 @@ const GRACE_MS = 10000
 export const cleanName = (s) => String(s ?? '').replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 10) || '손님'
 
 export class Room {
-  constructor({ id, name, host, rule, expect = null, send, onChange, now = Date.now, random = Math.random, saved }) {
-    Object.assign(this, { id, name, host, rule, expect, send, onChange, now, random })
+  constructor({ id, name, host, rule, expect = null, send, onChange, isOnline = () => true, now = Date.now, random = Math.random, saved }) {
+    Object.assign(this, { id, name, host, rule, expect, send, onChange, isOnline, now, random })
+    this.heard = now() // 상대 소식을 마지막으로 실제로 들은 때
+    this.absent = 0
     this.peer = null // { id, name }
     this.peerSeen = 0
     this.peerAgain = false
@@ -25,8 +27,8 @@ export class Room {
     this.broadcast()
   }
   snapshot() {
-    const { host, rule, expect, peer, gone, g, black, moves, end, again, turnStart, prevTurnStart } = this
-    return { host, rule, expect, peer, gone, g, black, moves, end, again, turnStart, prevTurnStart }
+    const { host, rule, expect, peer, gone, g, black, moves, end, again, turnStart, prevTurnStart, heard } = this
+    return { host, rule, expect, peer, gone, g, black, moves, end, again, turnStart, prevTurnStart, heard }
   }
   get playing() { return this.g > 0 && !this.result }
   get myColor() { return this.black === this.id ? 1 : 2 }
@@ -88,8 +90,10 @@ export class Room {
     const n = this.now()
     if (this.playing) {
       const over = n - this.turnStart
+      // 내 앱이 잠들었다 깨어난 직후에는 상대 수를 아직 못 받았을 수 있으니, 상대 소식을 막 들었거나 오래 끊긴 게 확실할 때만 시간승
+      this.absent = this.isOnline() && !this.connected ? this.absent + 1 : 0
       if (this.myTurn && over >= TURN_MS) { this.end = { type: 'time', loser: this.id }; this.changed() }
-      else if (!this.myTurn && over >= TURN_MS + GRACE_MS) { this.end = { type: 'time', loser: this.peer.id }; this.changed() }
+      else if (!this.myTurn && over >= TURN_MS + GRACE_MS && (n - this.heard < 5000 || this.absent >= 45)) { this.end = { type: 'time', loser: this.peer.id }; this.changed() }
     }
     if (n - this.lastSent >= (this.g ? 3000 : 1500)) this.broadcast()
   }
@@ -117,7 +121,7 @@ export class Room {
     const wasConnected = this.connected
     let reply = !this.peer, changed = !this.peer || !wasConnected
     this.peer = { id: m.from, name: cleanName(m.name) }
-    this.peerSeen = this.now()
+    this.peerSeen = this.heard = this.now()
 
     if (this.host && !this.g) {
       this.newGame(1, this.random() < 0.5 ? this.id : this.peer.id)
