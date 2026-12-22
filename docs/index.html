@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오목 | 3D 온라인 1대1</title>
+<meta name="description" content="들어온 사람과 바로 두는 3D 오목. 렌주룰과 일반룰.">
+<meta property="og:title" content="오목 한 판 둘래?">
+<meta property="og:description" content="링크만 열면 바로 1대1 대국. 렌주룰 · 일반룰">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14231f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d9a659'/><circle cx='12' cy='13' r='8' fill='%23111'/><circle cx='21' cy='20' r='8' fill='%23f3eee2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Song+Myung&display=swap">
+  <script type="module" crossorigin src="./assets/index-DMnutXBc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BemU4gX9.css">
+</head>
+<body data-screen="home">
+<div id="stage" aria-hidden="true"></div>
+
+<main id="home" class="panel">
+  <h1>오목</h1>
+  <p class="lead">지금 들어온 사람과 바로 한 판.</p>
+
+  <fieldset class="rules">
+    <legend>룰</legend>
+    <label><input type="radio" name="rule" value="renju" checked>
+      <span class="rname">렌주룰</span><span class="wait" data-wait="renju"></span>
+      <span class="rdesc">흑만 3·3, 4·4, 6목 금지. 백은 자유롭고 6목도 승리.</span></label>
+    <label><input type="radio" name="rule" value="normal">
+      <span class="rname">일반룰</span><span class="wait" data-wait="normal"></span>
+      <span class="rdesc">흑백 모두 3·3 금지. 4·4는 가능, 6목은 승리가 아님.</span></label>
+  </fieldset>
+
+  <label class="nick">닉네임 <input id="nick" maxlength="10" autocomplete="off" spellcheck="false"></label>
+
+  <button id="quick" class="primary">상대 찾기</button>
+  <div class="row">
+    <button id="invite">친구 초대</button>
+    <button id="local">한 화면에서 둘이</button>
+  </div>
+</main>
+
+<section id="wait" class="panel" aria-live="polite">
+  <div class="pulse" aria-hidden="true"><i></i><i></i></div>
+  <h2 id="waitTitle"></h2>
+  <p id="waitText"></p>
+  <div id="linkBox"><input id="link" readonly aria-label="초대 링크"><button id="copy" class="primary">링크 복사</button></div>
+  <button id="cancel">그만두기</button>
+</section>
+
+<section id="game">
+  <div class="plate" id="p1"><i class="dot"></i><div><b></b><small></small></div><time></time><span class="bar"></span></div>
+  <div class="plate" id="p2"><i class="dot"></i><div><b></b><small></small></div><time></time><span class="bar"></span></div>
+  <div id="status" role="status"></div>
+  <nav>
+    <button id="view">위에서 보기</button>
+    <button id="sound">소리 끄기</button>
+    <button id="undo">무르기</button>
+    <button id="resign">기권</button>
+    <button id="leave">나가기</button>
+  </nav>
+</section>
+
+<section id="over" role="dialog" aria-labelledby="overTitle" hidden>
+  <h2 id="overTitle"></h2>
+  <p id="overText"></p>
+  <button id="again" class="primary">한 판 더</button>
+  <div class="row"><button id="look">판 보기</button><button id="home2">처음으로</button></div>
+</section>
+
+<div id="toast" role="alert"></div>
+</body>
+</html>
