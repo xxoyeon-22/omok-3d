@@ -322,7 +322,7 @@ export class Scene {
       return x < 0 || y < 0 || x >= N || y >= N ? null : y * N + x
     }
     let down = null, touches = 0
-    el.addEventListener('pointerdown', (e) => { touches++; down = touches === 1 && e.button === 0 ? [e.clientX, e.clientY] : null; this.goal = null })
+    el.addEventListener('pointerdown', (e) => { touches++; down = touches === 1 && e.button === 0 ? [e.clientX, e.clientY] : null })
     addEventListener('pointerup', (e) => {
       touches = Math.max(0, touches - 1)
       if (!down || e.target !== el) return
@@ -331,7 +331,8 @@ export class Scene {
       if (moved < 7) { const p = at(e); if (p != null) this.onPick(p, e.pointerType !== 'mouse') }
     })
     addEventListener('pointercancel', () => { touches = 0; down = null })
-    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.onHover(e.buttons ? null : at(e)) })
+    el.addEventListener('pointermove', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) >= 7) this.goal = null // 판을 돌리기 시작하면 카메라 이동을 멈춘다
+       if (e.pointerType === 'mouse') this.onHover(e.buttons ? null : at(e)) })
     el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.onHover(null) })
   }
 
