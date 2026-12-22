@@ -226,6 +226,11 @@ export class Scene {
       this.anims = this.anims.filter((a) => a.m !== m)
       this.scene.remove(m)
     }
+    // 탭이 가려져 있던 사이 밀린 낙하는 바로 끝낸다
+    if (same < moves.length) {
+      for (const { m } of this.anims) { m.position.y = STONE_Y; m.rotation.z = 0 }
+      this.anims = []
+    }
     for (let i = same; i < moves.length; i++) {
       const m = this.stoneMesh(colorAt(i)), [x, z] = pos(moves[i])
       m.userData.p = moves[i]
@@ -236,7 +241,7 @@ export class Scene {
       else if (animate && i === moves.length - 1) this.onLand?.()
     }
     const lm = this.stones.at(-1)
-    this.last.visible = !!lm && !line
+    this.showLast = !!lm && !line
     if (lm) this.last.position.set(lm.position.x, STONE_Y * 2 + 0.012, lm.position.z)
     this.wins = line ? line.map((p) => this.stones.find((s) => s.userData.p === p)).filter(Boolean) : []
     this.winT = 0
@@ -349,6 +354,7 @@ export class Scene {
       }
     }
     this.anims = this.anims.filter((a) => !a.done)
+    this.last.visible = this.showLast && !this.anims.some((a) => !a.hit)
     if (this.rt != null && (this.rt += dt * 2.2) < 1) {
       this.ripple.visible = true
       this.ripple.scale.setScalar(1 + this.rt * 1.1); this.ripple.material.opacity = 0.7 * (1 - this.rt)
